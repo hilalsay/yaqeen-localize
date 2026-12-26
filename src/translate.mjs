@@ -70,11 +70,17 @@ export async function mockChat({ user }) {
   return out;
 }
 
+// Lines a reviewer has approved are never translated again.
 export async function translateAll(sentences, glossary, { cfg = DEFAULTS, chat, onProgress } = {}) {
   const call = chat || ((args) => ollamaChat({ ...args, cfg }));
-  for (let i = 0; i < sentences.length; i += cfg.batchSize) {
-    const batch = sentences.slice(i, i + cfg.batchSize);
-    const context = sentences.slice(Math.max(0, i - cfg.contextSentences), i);
+  for (const s of sentences) delete s.error; // left over from an earlier run
+  const todo = sentences.filter((s) => s.status !== 'approved');
+  const skipped = sentences.length - todo.length;
+  onProgress?.(skipped, sentences.length);
+  for (let i = 0; i < todo.length; i += cfg.batchSize) {
+    const batch = todo.slice(i, i + cfg.batchSize);
+    const first = sentences.indexOf(batch[0]);
+    const context = sentences.slice(Math.max(0, first - cfg.contextSentences), first);
     const terms = [...new Map(batch.flatMap((s) => findTerms(s.source, glossary)).map((g) => [g.source, g])).values()];
     const { system, user } = buildPrompt(batch, context, terms, cfg.targetLanguage);
 
@@ -105,7 +111,7 @@ export async function translateAll(sentences, glossary, { cfg = DEFAULTS, chat, 
       s.machineFlags = s.flags.map((f) => f.code);
       s.status = 'pending';
     }
-    onProgress?.(Math.min(sentences.length, i + batch.length), sentences.length);
+    onProgress?.(skipped + i + batch.length, sentences.length);
   }
   return sentences;
 }

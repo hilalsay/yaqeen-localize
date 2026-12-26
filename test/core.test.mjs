@@ -169,3 +169,82 @@ test('report counts edits and glossary consistency', () => {
   assert.equal(r.glossaryConsistencyPercent, 100);
   assert.equal(r.reviewMinutes, 1.5);
 });
+
+const cfg = { batchSize: 5, contextSentences: 2, targetLanguage: 'Turkish' };
+
+test('translating again keeps approved lines', async () => {
+  const s = [
+    { id: 1, source: 'First.', machine: 'Bir.', target: 'İnsan düzeltmesi.', status: 'approved', flags: [] },
+    { id: 2, source: 'Second.', machine: 'Eski.', target: 'Eski.', status: 'pending', flags: [] },
+  ];
+  const before = structuredClone(s[0]);
+  const asked = [];
+  const progress = [];
+  await translateAll(s, glossary, {
+    cfg,
+    chat: async ({ user, schema }) => {
+      asked.push(...Object.keys(schema.properties));
+      assert.match(user, /context only.*First\./s); // approved lines still give context
+      return { 1: 'Yeni.', 2: 'Yeni.' };
+    },
+    onProgress: (d, n) => progress.push([d, n]),
+  });
+  assert.deepEqual(asked, ['2']);
+  assert.deepEqual(s[0], before);
+  assert.equal(s[1].target, 'Yeni.');
+  assert.deepEqual(progress.at(-1), [2, 2]);
+});
+
+test('a successful retry clears the old error', async () => {
+  const s = [{ id: 1, source: 'Hello there.' }];
+  await translateAll(s, glossary, { cfg, chat: async () => { throw new Error('down'); } });
+  assert.equal(s[0].error, 'down');
+  await translateAll(s, glossary, { cfg, chat: async () => ({ 1: 'Merhaba.' }) });
+  assert.equal(s[0].error, undefined);
+  assert.equal(s[0].target, 'Merhaba.');
+});
+
+test('glossary: all apostrophe styles match', () => {
+  for (const q of ["'", '’', '‘', '`']) {
+    assert.deepEqual(findTerms(`The Qur${q}an says`, glossary).map((g) => g.source), ["Qur'an"], q);
+    assert.deepEqual(missingTerms('Ibn al-Athir wrote.', `İbnü${q}l-Esir yazdı.`, glossary), [], q);
+  }
+});
+
+test('numbers: words and digits are compared by value', () => {
+  const differs = (src, tgt) => checkTranslation(src, tgt, []).some((f) => f.code === 'numbers');
+  for (const [src, tgt] of [
+    ['Thirty years earlier.', '30 yıl önce.'],
+    ['Thirty years earlier.', 'Otuz yıl önce.'],
+    ['Twenty-five men.', '25 adam.'],
+    ['Four hundred thousand soldiers.', '400.000 asker.'],
+    ['An army of 400,000.', '400 bin kişilik ordu.'],
+    ['Ten thousand horses.', 'On bin at.'],
+    ['A hundred and five days.', '105 gün.'],
+    ['Fifteen riders.', 'On beş atlı.'],
+    ['The one who came.', 'Gelen kişi.'],
+    ['They fought.', 'Onlar bir gün savaştı.'],
+  ]) assert.equal(differs(src, tgt), false, `${src} / ${tgt}`);
+  for (const [src, tgt] of [
+    ['Thirty years earlier.', '40 yıl önce.'],
+    ['Thirty years earlier.', 'Kırk yıl önce.'],
+    ['Ten horses.', 'Onlar at.'],
+    ['They fought.', '3 gün savaştılar.'],
+  ]) assert.equal(differs(src, tgt), true, `${src} / ${tgt}`);
+});
+
+test('both honorific symbols are checked', () => {
+  const lost = (src, tgt) => checkTranslation(src, tgt, []).find((f) => f.code === 'marks')?.detail;
+  assert.equal(lost('He \uFDFA prayed.', 'O dua etti.'), '\uFDFA');
+  assert.equal(lost('Allah \uFDFB said.', 'Allah buyurdu.'), '\uFDFB');
+  assert.equal(lost('Allah \uFDFB said.', 'Allah \uFDFB buyurdu.'), undefined);
+});
+
+test('sample glossary has the terms found in the first real test', () => {
+  const targets = (src) => findTerms(src, glossary).map((g) => g.target);
+  assert.ok(targets('Muhammad Khawarizm Shah').includes('Harezm'));
+  assert.ok(targets('Muhammad Khawarizm Shah').includes('Harezmşah'));
+  assert.ok(targets('In Baghdad').includes('Bağdat'));
+  assert.ok(targets('his du’a').includes('dua'));
+  assert.equal(new Set(glossary.map((g) => g.source)).size, glossary.length);
+});

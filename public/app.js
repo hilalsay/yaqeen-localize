@@ -196,7 +196,7 @@ let armedUntil = 0;
 function confirmReplace(n) {
   if (Date.now() < armedUntil) return true;
   armedUntil = Date.now() + 5000;
-  showJobError({ error: `${n} lines are approved. Click again within 5 s to translate everything again.` });
+  showJobError({ error: `${n} approved lines will be kept. Click again within 5 s to translate the other lines again.` });
   return false;
 }
 

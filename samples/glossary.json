@@ -7,11 +7,20 @@
   { "source": "Mongols", "target": "Moğol", "aliases": ["Mongol"], "note": "Moğollar, Moğol ordusu" },
   { "source": "Bukhara", "target": "Buhara", "aliases": [], "note": "" },
   { "source": "Samarkand", "target": "Semerkant", "aliases": [], "note": "" },
-  { "source": "Khwarazm", "target": "Harezm", "aliases": ["Khwarezm", "Khwarizm"], "note": "Harezmşahlar" },
+  { "source": "Khwarazm", "target": "Harezm", "aliases": ["Khwarezm", "Khwarizm", "Khawarizm"], "note": "Harezmşahlar" },
   { "source": "Salahuddin", "target": "Selahaddin", "aliases": ["Saladin", "Salah al-Din"], "note": "Selahaddin Eyyubi" },
   { "source": "Abbasid", "target": "Abbasi", "aliases": [], "note": "" },
   { "source": "caliphate", "target": "hilafet", "aliases": [], "note": "" },
   { "source": "Ibn al-Athir", "target": "İbnü'l-Esir", "aliases": [], "note": "" },
   { "source": "Hijri", "target": "Hicri", "aliases": ["AH"], "note": "" },
-  { "source": "Crusade", "target": "Haçlı", "aliases": ["Crusades", "crusaders"], "note": "Haçlı Seferi" }
+  { "source": "Crusade", "target": "Haçlı", "aliases": ["Crusades", "crusaders"], "note": "Haçlı Seferi" },
+  { "source": "Imam al-Bukhari", "target": "İmam Buhârî", "aliases": [], "note": "" },
+  { "source": "al-Kamil", "target": "el-Kâmil", "aliases": [], "note": "Ibn al-Athir's history book" },
+  { "source": "Baghdad", "target": "Bağdat", "aliases": [], "note": "" },
+  { "source": "Third Crusade", "target": "Üçüncü Haçlı Seferi", "aliases": [], "note": "" },
+  { "source": "Khilafah", "target": "hilafet", "aliases": [], "note": "" },
+  { "source": "Khalifa", "target": "halife", "aliases": ["Khalifas"], "note": "" },
+  { "source": "Khwarazm Shah", "target": "Harezmşah", "aliases": ["Khwarezm Shah", "Khwarezm-i-Shah", "Khawarizm Shah"], "note": "" },
+  { "source": "du'a", "target": "dua", "aliases": [], "note": "" },
+  { "source": "Sham", "target": "Şam bölgesi", "aliases": [], "note": "Bilâdüşşam: the region, not only the city of Damascus" }
 ]

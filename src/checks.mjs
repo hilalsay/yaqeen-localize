@@ -1,17 +1,14 @@
 // Rule-based checks on a machine translation. They do not judge meaning;
 // they point the human reviewer to the lines most likely to be wrong.
 import { missingTerms } from './glossary.mjs';
+import { compareNumbers } from './numbers.mjs';
 
-const SPECIAL_MARKS = ['ﷺ', '﷽', '﴾', '﴿', '(as)', '(ra)', '(saw)'];
+const SPECIAL_MARKS = ['ﷺ', 'ﷻ', '﷽', '﴾', '﴿', '(as)', '(ra)', '(saw)'];
 
 const EN_STOPWORDS = new Set([
   'the', 'and', 'of', 'was', 'were', 'that', 'with', 'is', 'are', 'this', 'they', 'their', 'from',
   'which', 'would', 'have', 'has', 'had', 'been', 'into', 'when', 'what', 'there', 'who', 'will',
 ]);
-
-function numbers(s) {
-  return (s.match(/\d+(?:[.,]\d+)?/g) || []).map((n) => n.replace(/[.,]/g, '')).sort();
-}
 
 function urls(s) {
   return s.match(/https?:\/\/\S+|www\.\S+/gi) || [];
@@ -35,9 +32,10 @@ export function checkTranslation(source, target, glossary) {
   const missing = missingTerms(source, t, glossary);
   if (missing.length) flags.push({ code: 'glossary', detail: missing.map((g) => `${g.source} → ${g.target}`).join(', ') });
 
-  const a = numbers(source).join(' ');
-  const b = numbers(t).join(' ');
-  if (a !== b) flags.push({ code: 'numbers', detail: `source: ${a || '—'} / translation: ${b || '—'}` });
+  const nums = compareNumbers(source, t);
+  if (!nums.ok) {
+    flags.push({ code: 'numbers', detail: `source: ${nums.source.join(' ') || '—'} / translation: ${nums.target.join(' ') || '—'}` });
+  }
 
   const ratio = t.length / Math.max(1, source.length);
   if (source.length > 25 && (ratio < 0.5 || ratio > 2)) flags.push({ code: 'length', detail: ratio.toFixed(2) });

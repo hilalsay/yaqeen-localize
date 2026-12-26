@@ -4,6 +4,9 @@
 const trLower = (s) => s.toLocaleLowerCase('tr-TR');
 const enLower = (s) => s.toLowerCase();
 
+// Curly quotes, backticks etc. count as a plain apostrophe (Qur’an = Qur'an).
+const plainApostrophes = (s) => s.replace(/[\u2018\u2019\u201B\u02BB\u02BC\u2032\u00B4\uFF07`]/g, "'");
+
 function escapeRe(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -12,8 +15,8 @@ function escapeRe(s) {
 // wholeWord: also require a boundary after the term (used for English source text).
 // Without it, Turkish suffixes after the term are allowed ("Buhara'da").
 function containsTerm(text, term, lower, wholeWord = false) {
-  const t = lower(text);
-  const w = lower(term);
+  const t = lower(plainApostrophes(text));
+  const w = lower(plainApostrophes(term));
   const tail = wholeWord ? '(?=$|[^\\p{L}\\p{N}])' : '';
   const re = new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(w)}${tail}`, 'u');
   return re.test(t);

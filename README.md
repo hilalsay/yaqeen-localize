@@ -18,12 +18,12 @@ I built it as a prototype for an application to Yaqeen Institute. It reuses idea
 5. **Flags risky lines with simple rules, not with another model:**
    - empty translation
    - a glossary term is missing
-   - numbers or years differ
+   - numbers or years differ (number words count: *thirty* = *30* = *otuz*)
    - unusual length
    - English words left in the translation
-   - an honorific symbol such as ﷺ is lost
+   - an honorific symbol such as ﷺ or ﷻ is lost
    - a link that was not in the source (the link is removed)
-6. **Review screen.** Source and translation sit side by side, with flagged lines highlighted and the reason shown. You can edit, approve or add a note, and filter to flagged or not-yet-approved lines. Keyboard: `Ctrl+Enter` approves the line and goes to the next one; `Alt+↓` jumps to the next flagged line.
+6. **Review screen.** Source and translation sit side by side, with flagged lines highlighted and the reason shown. You can edit, approve or add a note, and filter to flagged or not-yet-approved lines. Translating again never changes approved lines. Keyboard: `Ctrl+Enter` approves the line and goes to the next one; `Alt+↓` jumps to the next flagged line.
 7. **Exports:**
    - an **SRT file** that Premiere Pro or DaVinci Resolve can import (at most 2 lines of 42 characters per cue, in time order, no overlaps)
    - plain text
@@ -65,8 +65,26 @@ The server only listens on 127.0.0.1. Projects and the glossary are saved as JSO
 - **Sentence times are estimated** from character positions inside the original cues. Good enough for a draft; a final pass in the editing software is still needed.
 - **Input comes from transcripts or subtitle files you are allowed to use.** The tool does not download videos.
 
+## Test results
+
+First run on a real video: the first 5 minutes of *The Mongols*, episode 1, with `qwen3.5:4b`. These numbers are from before the number, apostrophe and glossary updates that the run led to.
+
+| | |
+|---|---|
+| Sentences | 60 |
+| Translation time | 151 s |
+| Glossary consistency | 100% |
+| Flagged lines | 2 (both: ﷺ was lost) |
+
+**What the rules missed.** Reading the output showed serious errors that no rule flagged:
+- **Negation:** in prayers of the form "do not let…", the meaning was damaged. In the sample transcript, "prayed that his ummah would *not* be destroyed" even came out as the opposite.
+- **Word choice:** "reveres" was translated as "worships", which is a serious mistake in religious content.
+
+So few flags does not mean few mistakes. The next step is a negation check.
+
 ## Next steps
 
+- A negation check: flag lines where the source is negative and the translation is not.
 - Speech-to-text (Whisper) for videos that have no transcript.
 - Fix transcription spelling errors in the English source first, since auto-generated transcripts contain misspellings and these carry into every translation.
 - A translation memory, so an approved sentence is reused in later episodes.
@@ -78,10 +96,10 @@ The server only listens on 127.0.0.1. Projects and the glossary are saved as JSO
 - parsing (SRT, VTT, timestamped transcripts)
 - sentence joining (abbreviations like "Dr.", very long unpunctuated text)
 - glossary matching (whole words in English; Turkish suffixes and İ/ı)
-- each check
+- each check, including number words
 - link stripping
 - SRT line limits and timing
-- batching and retry
+- batching and retry, and keeping approved lines
 - error handling
 - the report numbers
 
