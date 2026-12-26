@@ -88,6 +88,24 @@ So few flags does not mean few mistakes.
 
 **The negation check**, tried on all 72 saved sentences (episode and sample), flags the reversed sample sentence and one of the damaged prayers, with no false alarms. It only sees that a negation is missing completely. A sentence that is negative in the wrong place still passes, and so does "worships".
 
+### Second run, with the new glossary and rules
+
+The same 60 sentences, translated again with the same model:
+
+| | First translation | Second translation |
+|---|---|---|
+| Translation time | 151 s | 163 s |
+| Flagged lines (current rules) | 8 | 2 |
+| Glossary flags | 5 | 0 |
+| Negation flags | 1 | 0 |
+| ﷺ lost | 2 | 2 |
+
+- **Better:** all glossary terms came out right, and the negation missing from one prayer came back, although that sentence is still not good Turkish.
+- **Still wrong, and not flagged:** "reveres" became "kutsar" (sanctifies), which is still not acceptable in religious content. One sentence is still negated in a way that changes its meaning.
+- **New mistakes:** 32 of the 60 lines changed, and some got worse. For example, an adjective moved to the wrong noun, and a few long sentences lost their structure.
+
+Fewer flags mostly means that the glossary works. It does not mean that the translation is right: a small model makes different mistakes on each run, so every line still needs a human reader.
+
 ## Next steps
 
 - Speech-to-text (Whisper) for videos that have no transcript.
