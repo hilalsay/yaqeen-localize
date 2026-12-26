@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subtitle localization helper</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <a href="#" id="home-link" class="brand">Subtitle localization helper</a>
+    <span id="model" class="badge"></span>
+    <button id="open-glossary" class="ghost">Glossary</button>
+  </header>
+
+  <main id="home">
+    <section class="card">
+      <h2>New project</h2>
+      <p class="muted">Paste an SRT/VTT file or a timestamped transcript (lines like <code>[1:25] text</code>). Text is translated by a local model; nothing leaves this computer.</p>
+      <form id="new-form">
+        <div class="row">
+          <label>Name <input name="name" required maxlength="60" placeholder="The Mongols ep1"></label>
+          <label>Reviewer <input name="reviewer" maxlength="80" placeholder="Your name"></label>
+          <label>File <input type="file" id="file" accept=".srt,.vtt,.txt,.md"></label>
+        </div>
+        <textarea name="text" rows="10" placeholder="Paste subtitles or transcript here"></textarea>
+        <button type="submit">Create project</button>
+        <span id="new-msg" class="muted"></span>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Projects</h2>
+      <ul id="projects" class="plain"></ul>
+    </section>
+  </main>
+
+  <main id="review" hidden>
+    <div class="toolbar">
+      <h2 id="p-name"></h2>
+      <button id="translate">Translate</button>
+      <progress id="progress" hidden></progress>
+      <span id="stats" class="muted"></span>
+      <span class="spacer"></span>
+      <label class="muted">Show
+        <select id="filter">
+          <option value="all">All</option>
+          <option value="flagged">Flagged</option>
+          <option value="open">Not approved</option>
+        </select>
+      </label>
+      <a id="dl-srt" class="btn ghost">SRT</a>
+      <a id="dl-txt" class="btn ghost">Text</a>
+      <a id="dl-report" class="btn ghost">Report</a>
+    </div>
+    <p id="job-msg" class="warn" hidden></p>
+    <p class="muted keys">Ctrl+Enter: approve and go to next · Alt+↓: next flagged line</p>
+    <table>
+      <thead><tr><th>#</th><th>Time</th><th>Source (English)</th><th>Translation</th><th>Checks</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </main>
+
+  <dialog id="glossary">
+    <h2>Glossary</h2>
+    <p class="muted">Names and terms that must always be translated the same way. Turkish suffixes after the term are allowed (Buhara'da).</p>
+    <table>
+      <thead><tr><th>English</th><th>Required translation</th><th>Other spellings (comma separated)</th><th>Note</th><th></th></tr></thead>
+      <tbody id="g-rows"></tbody>
+    </table>
+    <div class="row">
+      <button id="g-add" class="ghost">Add term</button>
+      <span class="spacer"></span>
+      <button id="g-cancel" class="ghost">Close</button>
+      <button id="g-save">Save</button>
+    </div>
+  </dialog>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
