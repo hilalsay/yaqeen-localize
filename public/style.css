@@ -55,7 +55,7 @@ tr.approved { background: #f3faf5; }
 .note { width: 100%; margin-top: 4px; font-size: 12px; }
 .flags { display: flex; flex-direction: column; gap: 4px; }
 .chip { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--warn-bg); color: var(--warn); white-space: nowrap; cursor: help; }
-.chip.glossary, .chip.numbers, .chip.marks, .chip.empty { background: #fde8e8; color: #a12020; }
+.chip.glossary, .chip.numbers, .chip.negation, .chip.marks, .chip.empty { background: #fde8e8; color: #a12020; }
 dialog { border: 1px solid var(--line); border-radius: 10px; width: min(1000px, 95vw); }
 dialog input { width: 100%; }
 code { background: #f0eee8; padding: 1px 4px; border-radius: 4px; }

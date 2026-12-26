@@ -1,6 +1,7 @@
 // Rule-based checks on a machine translation. They do not judge meaning;
 // they point the human reviewer to the lines most likely to be wrong.
 import { missingTerms } from './glossary.mjs';
+import { missingNegation } from './negation.mjs';
 import { compareNumbers } from './numbers.mjs';
 
 const SPECIAL_MARKS = ['ﷺ', 'ﷻ', '﷽', '﴾', '﴿', '(as)', '(ra)', '(saw)'];
@@ -18,6 +19,7 @@ export const FLAG_LABELS = {
   empty: 'Empty translation',
   glossary: 'Glossary term missing',
   numbers: 'Numbers or years differ',
+  negation: 'Negation may be lost',
   length: 'Unusual length',
   english: 'English words left',
   marks: 'Honorific symbol lost (e.g. ﷺ)',
@@ -36,6 +38,9 @@ export function checkTranslation(source, target, glossary) {
   if (!nums.ok) {
     flags.push({ code: 'numbers', detail: `source: ${nums.source.join(' ') || '—'} / translation: ${nums.target.join(' ') || '—'}` });
   }
+
+  const negation = missingNegation(source, t);
+  if (negation) flags.push({ code: 'negation', detail: `source: ${negation.join(', ')}` });
 
   const ratio = t.length / Math.max(1, source.length);
   if (source.length > 25 && (ratio < 0.5 || ratio > 2)) flags.push({ code: 'length', detail: ratio.toFixed(2) });

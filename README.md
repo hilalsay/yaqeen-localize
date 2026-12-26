@@ -19,6 +19,7 @@ I built it as a prototype for an application to Yaqeen Institute. It reuses idea
    - empty translation
    - a glossary term is missing
    - numbers or years differ (number words count: *thirty* = *30* = *otuz*)
+   - the source is negative (*not, never, nobody…*) but the Turkish has no negation
    - unusual length
    - English words left in the translation
    - an honorific symbol such as ﷺ or ﷻ is lost
@@ -61,13 +62,14 @@ The server only listens on 127.0.0.1. Projects and the glossary are saved as JSO
 
 - **A small local model makes mistakes.** The tool does not hide this; it tries to make the mistakes easy to find. With a stronger model the same workflow needs fewer edits.
 - **The checks are rules, so they can't judge meaning.** A fluent but wrong sentence passes them. That is why every line still needs a human approval.
+- **The number and negation checks only know Turkish.** For another target language they need their own word lists.
 - **For religious content**, final wording (Qur'an translations, hadith wording, terms) should be approved by the content team or a scholar. The glossary is the place to store their decisions, so they are applied every time.
 - **Sentence times are estimated** from character positions inside the original cues. Good enough for a draft; a final pass in the editing software is still needed.
 - **Input comes from transcripts or subtitle files you are allowed to use.** The tool does not download videos.
 
 ## Test results
 
-First run on a real video: the first 5 minutes of *The Mongols*, episode 1, with `qwen3.5:4b`. These numbers are from before the number, apostrophe and glossary updates that the run led to.
+First run on a real video: the first 5 minutes of *The Mongols*, episode 1, with `qwen3.5:4b`. The table shows the first run, before the changes described below.
 
 | | |
 |---|---|
@@ -80,15 +82,18 @@ First run on a real video: the first 5 minutes of *The Mongols*, episode 1, with
 - **Negation:** in prayers of the form "do not let…", the meaning was damaged. In the sample transcript, "prayed that his ummah would *not* be destroyed" even came out as the opposite.
 - **Word choice:** "reveres" was translated as "worships", which is a serious mistake in religious content.
 
-So few flags does not mean few mistakes. The next step is a negation check.
+So few flags does not mean few mistakes.
+
+**After the run** I added the missing terms to the glossary, improved the number and apostrophe matching, and added a negation check. With the new rules, the same 60 saved translations have 8 flagged lines instead of 2: 5 for glossary terms, 2 for ﷺ and 1 for negation.
+
+**The negation check**, tried on all 72 saved sentences (episode and sample), flags the reversed sample sentence and one of the damaged prayers, with no false alarms. It only sees that a negation is missing completely. A sentence that is negative in the wrong place still passes, and so does "worships".
 
 ## Next steps
 
-- A negation check: flag lines where the source is negative and the translation is not.
 - Speech-to-text (Whisper) for videos that have no transcript.
 - Fix transcription spelling errors in the English source first, since auto-generated transcripts contain misspellings and these carry into every translation.
 - A translation memory, so an approved sentence is reused in later episodes.
-- More target languages.
+- More target languages, with number and negation rules for each.
 
 ## Tests
 
@@ -96,7 +101,7 @@ So few flags does not mean few mistakes. The next step is a negation check.
 - parsing (SRT, VTT, timestamped transcripts)
 - sentence joining (abbreviations like "Dr.", very long unpunctuated text)
 - glossary matching (whole words in English; Turkish suffixes and İ/ı)
-- each check, including number words
+- each check, including number words and Turkish negation forms
 - link stripping
 - SRT line limits and timing
 - batching and retry, and keeping approved lines

@@ -2,6 +2,7 @@ const FLAG_LABELS = {
   empty: 'Empty translation',
   glossary: 'Glossary term missing',
   numbers: 'Numbers or years differ',
+  negation: 'Negation may be lost',
   length: 'Unusual length',
   english: 'English words left',
   marks: 'Honorific symbol lost',

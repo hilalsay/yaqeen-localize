@@ -6,6 +6,7 @@ import { joinSentences } from '../src/sentences.mjs';
 import { findTerms, missingTerms, validateGlossary } from '../src/glossary.mjs';
 import { checkTranslation, stripNewLinks } from '../src/checks.mjs';
 import { buildCues, toSrt, MAX_LINE } from '../src/srt.mjs';
+import { hasTurkishNegation, negativeWords } from '../src/negation.mjs';
 import { translateAll, buildPrompt } from '../src/translate.mjs';
 import { buildReport } from '../src/report.mjs';
 
@@ -247,4 +248,40 @@ test('sample glossary has the terms found in the first real test', () => {
   assert.ok(targets('In Baghdad').includes('Bağdat'));
   assert.ok(targets('his du’a').includes('dua'));
   assert.equal(new Set(glossary.map((g) => g.source)).size, glossary.length);
+});
+
+test('negation: flags a negative source with a positive translation', () => {
+  const flag = (src, tgt) => checkTranslation(src, tgt, []).find((f) => f.code === 'negation');
+  // the real error from the first test: the prayer came out reversed ("yok edilmesini" = "to be destroyed")
+  const src = 'He had prayed that his ummah would not be destroyed by an outside enemy.';
+  assert.equal(flag(src, 'Ümmetinin bir dış düşman tarafından yok edilmesini istemişti.').detail, 'source: not');
+  assert.equal(flag(src, 'Ümmetinin bir dış düşman tarafından yok edilmemesini istemişti.'), undefined);
+  assert.ok(flag('Do not let this Ummah be destroyed.', 'Bu ümmeti düşmanın elinden kurtar.'));
+  assert.ok(flag('They didn’t come.', 'Onlar geldi.'));
+  assert.equal(flag('They came.', 'Onlar geldi.'), undefined);
+  assert.equal(flag('They came.', 'Onlar gelmedi.'), undefined); // only lost negations are checked
+});
+
+test('negation: English words', () => {
+  for (const s of ['I cannot go.', 'Nobody came.', "It wasn't him.", 'He never left.', 'Neither of them.', 'Without fear.']) {
+    assert.ok(negativeWords(s).length, s);
+  }
+  for (const s of ['No matter how dark it is, we go on.', 'Not only Egypt but also Sham.', 'It is cold, isn’t it?',
+    'See No. 5 here.', 'Nothing but the truth.', 'Another notable knot.']) {
+    assert.deepEqual(negativeWords(s), [], s);
+  }
+});
+
+test('negation: Turkish forms', () => {
+  for (const s of ['O gelmiyor.', 'Kimse gelmez.', 'Gelmedi.', 'Gelmediğini söyledi.', 'Gelmemiş.', 'Gelmeyecek.',
+    'Gelmeyen adam.', 'Gelmeden gitti.', 'Gelmesin.', 'Gelmeseydi iyiydi.', 'Gelmemesi iyi.', 'Yapmayın.', 'Bunu yok etme!',
+    'O bir alim değildi.', 'Burada su yok.', 'Şüphesiz öyledir.', 'Ne Mısır ne Şam.', 'Asla.', 'Hayır, öyledir.',
+    'Tamamlanmadı.', 'Onu yok edemez.']) {
+    assert.equal(hasTurkishNegation(s), true, s);
+  }
+  for (const s of ['Şehri yok etti.', 'Yok olma eşiğinde bir ümmet.', 'Yazmaya başladı.', 'Gelmesini istedi.',
+    'İmama sordu.', 'Namaz kıldı.', 'Tamamen bitti.', 'Ramazan geldi.', 'Muhammedi bir yol.', 'Siz geldiniz.',
+    'Ne kadar güçlü, ne kadar büyük.', 'Gel yoksa giderim.', 'Asla pes eder.']) {
+    assert.equal(hasTurkishNegation(s), false, s);
+  }
 });
