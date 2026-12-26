@@ -1,0 +1,17 @@
+[
+  { "source": "Prophet Muhammad", "target": "Hz. Muhammed", "aliases": ["the Prophet"], "note": "keep ﷺ after the name" },
+  { "source": "Qur'an", "target": "Kur'an", "aliases": ["Quran", "Koran"], "note": "" },
+  { "source": "hadith", "target": "hadis", "aliases": [], "note": "" },
+  { "source": "ummah", "target": "ümmet", "aliases": ["umma"], "note": "" },
+  { "source": "Genghis Khan", "target": "Cengiz Han", "aliases": ["Chinggis Khan"], "note": "" },
+  { "source": "Mongols", "target": "Moğol", "aliases": ["Mongol"], "note": "Moğollar, Moğol ordusu" },
+  { "source": "Bukhara", "target": "Buhara", "aliases": [], "note": "" },
+  { "source": "Samarkand", "target": "Semerkant", "aliases": [], "note": "" },
+  { "source": "Khwarazm", "target": "Harezm", "aliases": ["Khwarezm", "Khwarizm"], "note": "Harezmşahlar" },
+  { "source": "Salahuddin", "target": "Selahaddin", "aliases": ["Saladin", "Salah al-Din"], "note": "Selahaddin Eyyubi" },
+  { "source": "Abbasid", "target": "Abbasi", "aliases": [], "note": "" },
+  { "source": "caliphate", "target": "hilafet", "aliases": [], "note": "" },
+  { "source": "Ibn al-Athir", "target": "İbnü'l-Esir", "aliases": [], "note": "" },
+  { "source": "Hijri", "target": "Hicri", "aliases": ["AH"], "note": "" },
+  { "source": "Crusade", "target": "Haçlı", "aliases": ["Crusades", "crusaders"], "note": "Haçlı Seferi" }
+]
