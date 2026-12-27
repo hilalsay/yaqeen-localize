@@ -1,5 +1,7 @@
 # Subtitle localization helper
 
+![Demo: open a project, filter to flagged lines, fix one, approve it with Ctrl+Enter, download the SRT](docs/demo.gif)
+
 A small local tool that turns English subtitles or a timestamped transcript into reviewed Turkish subtitles.
 
 The model writes a first draft. A person checks it line by line. The tool's job is to make that check fast, and to point the reviewer at the lines most likely to be wrong.
@@ -29,6 +31,14 @@ I built it as a prototype for an application to Yaqeen Institute. It reuses idea
    - an **SRT file** that Premiere Pro or DaVinci Resolve can import (at most 2 lines of 42 characters per cue, in time order, no overlaps)
    - plain text
    - a **report** with: lines edited by the reviewer, flags found, glossary consistency, review time, the model used, and a provenance note ("machine translation reviewed by a human")
+
+The review screen, with three flagged lines in the sample project:
+
+![Review screen with source and translation side by side and flagged lines highlighted](docs/review.png)
+
+The glossary:
+
+![Glossary window with English terms, required translations, other spellings and notes](docs/glossary.png)
 
 ## Run it
 
